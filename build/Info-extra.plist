@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Didascalia reçoit les commandes OSC, sert la télécommande web et diffuse en NDI sur le réseau local.</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Projet Didascalia</string>
+      <key>CFBundleTypeExtensions</key><array><string>dida</string></array>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>CFBundleTypeIconFile</key><string>electron.icns</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Projet Surtitreur (ancien format)</string>
+      <key>CFBundleTypeExtensions</key><array><string>surt</string></array>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>CFBundleTypeIconFile</key><string>electron.icns</string>
+    </dict>
+  </array>
+</dict>
+</plist>

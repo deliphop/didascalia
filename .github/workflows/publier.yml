@@ -1,0 +1,145 @@
+# Publication d'une version : poussez une étiquette « vX.Y.Z » (même numéro que package.json).
+# GitHub construit Didascalia pour Mac (Apple Silicon et Intel), Windows et Linux, signe chaque fichier avec la clé
+# secrète DIDASCALIA_CLE_SECRETE (fichiers .minisig) et crée la version en BROUILLON. Rien n'arrive sur les
+# ordinateurs des théâtres tant que le brouillon n'est pas publié (bouton « Publish release » sur GitHub).
+name: Publier une version
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    name: Vérifications et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Étiquette et version identiques
+        shell: bash
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::L'étiquette $GITHUB_REF_NAME ne correspond pas à la version de package.json ($v)."; exit 1
+          fi
+      - name: Clé publique de signature présente
+        shell: bash
+        run: |
+          if [ ! -f build/minisign.pub ]; then
+            echo "::error::build/minisign.pub absent : lancez « npm run cle-signature » sur votre ordinateur et committez build/minisign.pub."; exit 1
+          fi
+      - name: minisign (test de compatibilité des signatures)
+        run: sudo apt-get install -y minisign || (sudo apt-get update -q && sudo apt-get install -y minisign) || echo "::warning::minisign indisponible : test de compatibilité sauté"
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:electron
+
+  mac:
+    name: Mac (Apple Silicon et Intel)
+    needs: verifier
+    runs-on: macos-latest
+    env:
+      DIDASCALIA_DEPOT: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # npm n'installe que les binaires NDI de la machine : on ajoute ceux des deux architectures Mac.
+      - name: Binaires NDI des deux architectures
+        run: |
+          V=$(node -p "require('./node_modules/grandi/package.json').version")
+          npm install --no-save --force "@grandi/darwin-arm64@$V" "@grandi/darwin-x64@$V"
+      - run: npm run build
+      - run: node scripts/package-mac.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: release/*-mac-*.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows (installateur)
+    needs: verifier
+    runs-on: windows-latest
+    env:
+      DIDASCALIA_DEPOT: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: release/*-Windows-installation.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux (.deb)
+    needs: verifier
+    runs-on: ubuntu-latest
+    env:
+      DIDASCALIA_DEPOT: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --linux deb --x64 --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: release/*-Linux.deb
+          if-no-files-found: error
+
+  publier:
+    name: Signer et créer le brouillon de version
+    needs: [mac, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          path: paquets
+          merge-multiple: true
+      - name: Liste des fichiers de la version
+        run: node scripts/manifest.mjs paquets notes-de-version.md
+      - name: Signatures .minisig
+        env:
+          DIDASCALIA_CLE_SECRETE: ${{ secrets.DIDASCALIA_CLE_SECRETE }}
+        run: |
+          node scripts/signature.mjs signer paquets/*
+          node scripts/signature.mjs verifier paquets/*
+      - name: Brouillon de version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" paquets/* \
+            --draft --verify-tag \
+            --title "Didascalia ${GITHUB_REF_NAME#v}" \
+            --notes-file notes-de-version.md

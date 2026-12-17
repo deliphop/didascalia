@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0912">
+<title>Didascalia — télécommande</title>
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="brand/didascalia-symbole-nuit.svg" alt=""><span id="title">didascalia</span></div>
+  <div id="conn" class="conn off">Déconnecté</div>
+</header>
+<main>
+  <section class="panel current" id="currentPanel">
+    <div class="label"><span id="curLabel">En cours</span> <span id="num" class="n"></span><span id="black" class="badge" hidden>Noir</span></div>
+    <div id="current" class="texts"></div>
+  </section>
+  <section class="panel next">
+    <div class="label">Suivant <span id="nextnum" class="n"></span></div>
+    <div id="next" class="texts"></div>
+  </section>
+</main>
+<footer>
+  <button id="back" class="btn">◀ Précédent</button>
+  <button id="blackBtn" class="btn black">Noir</button>
+  <button id="go" class="btn go">GO ▶</button>
+  <form id="gotoForm" class="goto"><input id="gotoNum" type="number" inputmode="numeric" min="1" placeholder="N°"><button class="btn small">Aller</button></form>
+</footer>
+<div id="pin" class="overlay" hidden>
+  <form id="pinForm" class="pinbox">
+    <div>Code d'accès</div>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
+    <button class="btn go">Valider</button>
+    <div id="pinErr" class="err"></div>
+  </form>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>

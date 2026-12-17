@@ -1,0 +1,40 @@
+/* Télécommande web — thème « Régie » de la charte (jetons dans brand.css). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--font-display); -webkit-tap-highlight-color: transparent; }
+body { display: flex; flex-direction: column; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--bordure); background: var(--surface); }
+.brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brand img { width: 24px; height: 24px; flex: none; }
+#title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conn { font-size: 13px; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
+.conn.on { background: var(--surface-haute); color: var(--lilas); }
+.conn.on::before { content: '● '; }
+.conn.off { background: rgba(255, 107, 107, 0.12); color: var(--alerte); }
+.conn.off::before { content: '⚠ '; }
+main { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: auto; }
+.panel { background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--radius-md); padding: 12px 14px; }
+/* Position en cours : lilas si le public ne voit rien, tungstène s'il voit. */
+.panel.current { border: 2px solid var(--lilas); }
+.panel.current.on-air { border-color: var(--direct); }
+.label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texte-doux); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+.n { font-family: var(--font-mono); font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--texte); }
+.on-air #curLabel { background: var(--direct); color: var(--sur-direct); padding: 0 6px; border-radius: 3px; }
+.badge { background: var(--lilas); color: var(--nuit); padding: 0 6px; border-radius: 3px; font-weight: 700; }
+.texts .t { white-space: pre-wrap; font-size: 18px; line-height: 1.35; margin: 4px 0; }
+.texts .t small { display: block; font-size: 11px; color: #9a89c9; text-transform: uppercase; letter-spacing: .04em; }
+.next .texts .t { font-size: 15px; color: var(--texte-doux); }
+.empty { color: #9a89c9; }
+footer { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; padding: 12px; border-top: 1px solid var(--bordure); background: var(--surface); }
+.btn { border: 1px solid var(--bordure); border-radius: 12px; font: 700 18px/1.2 var(--font-display); padding: 22px 8px; background: var(--surface-haute); color: var(--texte); touch-action: manipulation; }
+.btn:active { filter: brightness(1.3); }
+.btn.go { background: var(--action); border-color: var(--action); color: var(--sur-action); }
+.btn.black.on { background: var(--lilas); border-color: var(--lilas); color: var(--nuit); }
+.btn.small { padding: 10px 14px; font-size: 15px; }
+.goto { grid-column: 1 / -1; display: flex; gap: 8px; }
+.goto input { flex: 1; font: 500 18px/1.2 var(--font-mono); padding: 10px; border-radius: 10px; border: 1px solid var(--bordure-forte); background: var(--nuit); color: var(--texte); }
+.goto input::placeholder { font-family: var(--font-display); }
+.overlay { position: fixed; inset: 0; background: rgba(12, 9, 18, .9); display: flex; align-items: center; justify-content: center; }
+.overlay[hidden] { display: none; }
+.pinbox { background: var(--surface); border: 1px solid var(--bordure); padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 12px; width: min(320px, 90vw); }
+.pinbox input { font: 500 24px/1.2 var(--font-mono); padding: 10px; text-align: center; border-radius: 8px; border: 1px solid var(--bordure-forte); background: var(--nuit); color: var(--texte); }
+.err { color: var(--alerte); min-height: 1em; }

@@ -1,0 +1,114 @@
+/* Didascalia — generated from tokens.json */
+:root, [data-theme="regie"] {
+  --nuit: #0c0912; /* Noir violacé de la marque. Fond de l'icône d'app et de toutes les surfaces sombres. */
+  --prune: #1b1428; /* Second noir de la marque : panneaux et tuiles posés sur la nuit. */
+  --encre: #3f2c66; /* Violet profond. Bas du dégradé du symbole, filets décoratifs sur fond sombre. Jamais pour du texte (1,7:1 sur la nuit). */
+  --violet: #7a5cc4; /* Violet de filtre, couleur signature. Boutons principaux (texte blanc, 5:1), bordures de champs sur fond sombre (3,9:1). */
+  --lilas: #b9a6f0; /* Violet clair. Texte secondaire sur fond sombre (9,2:1 sur la nuit). */
+  --brume: #efe8ff; /* Blanc violacé. Haut du dégradé du symbole, texte principal sur fond sombre (16,6:1). */
+  --tungstene: #ffb25c; /* Couleur d'ampoule, le seul ton chaud. Réservée à ce qui est À L'ÉCRAN en ce moment : base du symbole, surtitre en cours, voyant de diffusion. Texte nuit dessus (11:1). */
+  --fond: #0c0912; /* Fond de page : la régie en sombre, les documents et PDF en clair. */
+  --surface: #1b1428; /* Panneaux, colonnes du tableau de surtitres, cartes. */
+  --surface-haute: #2a2040; /* Ligne survolée ou sélectionnée, menus ouverts. */
+  --bordure: #3f2c66; /* Filets de séparation décoratifs uniquement (contraste trop faible pour un contrôle). */
+  --bordure-forte: #7a5cc4; /* Bordures de champs, cases à cocher, anneau de focus (≥ 3:1 sur le fond). */
+  --texte: #efe8ff; /* Texte principal sur fond et surface. */
+  --texte-doux: #b9a6f0; /* Texte secondaire : numéros de surtitre, repères de scène, légendes. */
+  --action: #7a5cc4; /* Fond des boutons principaux et des liens actifs. */
+  --sur-action: #ffffff; /* Texte et icônes posés sur action (5:1 en régie, 7,7:1 en document). */
+  --direct: #ffb25c; /* Ce qui est diffusé maintenant : surtitre en cours, voyant « en direct », retour OSC. En document : texte ambre foncé (5,9:1 sur blanc). */
+  --sur-direct: #0c0912; /* Texte posé sur un aplat direct. */
+  --alerte: #ff6b6b; /* Alertes d'édition : ligne trop longue, surtitre vide. Toujours accompagnée d'une icône et d'un libellé, jamais la couleur seule. */
+}
+[data-theme="document"] {
+  --fond: #ffffff;
+  --surface: #f6f3fb;
+  --surface-haute: #ece6f7;
+  --bordure: #dcd3ee;
+  --bordure-forte: #8c7bb0;
+  --texte: #1a1426;
+  --texte-doux: #5a4d73;
+  --action: #5b3fa8;
+  --sur-action: #ffffff;
+  --direct: #9a5200;
+  --sur-direct: #ffffff;
+  --alerte: #b3261e;
+}
+:root {
+  --space-1: 4px; /* Écart entre une icône et son libellé. */
+  --space-2: 8px; /* Écart dans une rangée de boutons. Un « pixel » du symbole à 128 px. */
+  --space-3: 12px; /* Hauteur de cellule du tableau (au-dessus et au-dessous du texte). */
+  --space-4: 16px; /* Marge intérieure des panneaux. */
+  --space-6: 24px; /* Écart entre panneaux. */
+  --space-8: 32px; /* Marges de page des documents. */
+  --radius-pixel: 0px; /* Les pixels du symbole : toujours carrés. */
+  --radius-sm: 6px; /* Champs, boutons, cellules sélectionnées. */
+  --radius-md: 12px; /* Panneaux, cartes, aperçus de sortie. */
+  --radius-icone: 22.5%; /* Coins de l'icône d'application (4,5 sur 20). */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-titre-xl: 700 56px/60px var(--font-display); /* Écran d'accueil, couverture du PDF régie. */
+  --text-titre-1: 700 32px/40px var(--font-display); /* Titre du spectacle ouvert. */
+  --text-titre-2: 600 20px/28px var(--font-display); /* Titres de panneau. */
+  --text-texte: 400 15px/22px var(--font-display); /* Texte courant de l'interface. */
+  --text-texte-petit: 400 13px/18px var(--font-display); /* Légendes, aides, alertes. */
+  --text-bouton: 500 14px/20px var(--font-display); /* Libellés de boutons et d'onglets. */
+  --text-numero: 500 13px/18px var(--font-mono); /* Numéros de surtitre, codes OSC, coordonnées en pixels. */
+  --text-code: 400 12px/18px var(--font-mono); /* Messages OSC documentés, valeurs techniques. */
+}
+.titre-xl {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.titre-1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.titre-2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.texte {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.texte-petit {
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.bouton {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.numero {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

@@ -1,0 +1,155 @@
+{
+  "name": "didascalia",
+  "productName": "Didascalia",
+  "version": "0.8.0",
+  "description": "Didascalia : logiciel local pour écrire et diffuser les surtitres d’un spectacle, en plusieurs langues, depuis la régie",
+  "homepage": "https://didascalia.invalid",
+  "desktopName": "didascalia.desktop",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "test": "node --test test/*.test.js",
+    "test:electron": "node scripts/test-electron.mjs",
+    "dist:win": "node scripts/build.mjs && electron-builder --win nsis --x64",
+    "dist:mac": "node scripts/build.mjs && node scripts/package-mac.mjs",
+    "icons": "node scripts/icons.mjs",
+    "dist:linux": "node scripts/build.mjs && electron-builder --linux deb --x64",
+    "cle-signature": "node scripts/signature.mjs cle",
+    "signer": "node scripts/signature.mjs signer"
+  },
+  "dependencies": {
+    "grandi": "^2.0.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
+    "mammoth": "^1.13.0",
+    "papaparse": "^5.7.1",
+    "playwright-core": "^1.65.1",
+    "preact": "^11.2.0",
+    "ws": "^8.23.1"
+  },
+  "author": "Didascalia",
+  "build": {
+    "appId": "ch.didascalia.app",
+    "productName": "Didascalia",
+    "copyright": "Didascalia",
+    "publish": null,
+    "files": [
+      "dist/**/*",
+      "!dist/**/*.map",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "fileAssociations": [
+      {
+        "ext": "dida",
+        "name": "Projet Didascalia",
+        "role": "Editor",
+        "icon": "icon"
+      },
+      {
+        "ext": "surt",
+        "name": "Projet Surtitreur (ancien format)",
+        "role": "Editor",
+        "icon": "icon"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "identity": null,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Didascalia reçoit les commandes OSC, sert la télécommande web et diffuse en NDI sur le réseau local."
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "files": [
+        "!node_modules/@grandi/linux-*/**",
+        "!node_modules/@grandi/darwin-*/**",
+        "!node_modules/@grandi/win32-ia32/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Didascalia",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036",
+      "differentialPackage": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-${version}-Windows-installation.${ext}"
+    },
+    "electronLanguages": [
+      "fr",
+      "de",
+      "it",
+      "en-US",
+      "en-GB"
+    ],
+    "compression": "maximum",
+    "asarUnpack": [
+      "node_modules/grandi/**",
+      "node_modules/@grandi/**",
+      "node_modules/node-gyp-build/**"
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon-512.png",
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ],
+      "maintainer": "Didascalia",
+      "synopsis": "Écrire et diffuser les surtitres d’un spectacle",
+      "description": "Didascalia : logiciel local pour écrire et diffuser les surtitres d’un spectacle, en plusieurs langues, depuis la régie (écrans, NDI, OSC).",
+      "artifactName": "${productName}-${version}-Linux.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Didascalia",
+          "Comment": "Écrire et diffuser les surtitres d’un spectacle",
+          "Keywords": "surtitres;sous-titres;théâtre;opéra;NDI;OSC;"
+        }
+      },
+      "files": [
+        "!node_modules/@grandi/win32-*/**",
+        "!node_modules/@grandi/darwin-*/**"
+      ],
+      "publish": null,
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "didascalia"
+    }
+  }
+}

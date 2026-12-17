@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+
+# Fichiers du système et de publication
+.DS_Store
+notes-de-version.md
+paquets/
+# Ne jamais committer une clé secrète de signature
+*.pem
+*.key
+didascalia-cle-secrete*

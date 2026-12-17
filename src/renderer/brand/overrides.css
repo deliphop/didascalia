@@ -1,0 +1,5 @@
+/* Familles de la charte, servies par les polices intégrées (fonts.css). */
+:root {
+  --font-display: 'Didascalia UI', 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Didascalia Mono', 'JetBrains Mono', ui-monospace, monospace;
+}
