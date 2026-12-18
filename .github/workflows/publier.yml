@@ -39,7 +39,10 @@ jobs:
             echo "::error::build/minisign.pub absent : lancez « npm run cle-signature » sur votre ordinateur et committez build/minisign.pub."; exit 1
           fi
       - name: minisign (test de compatibilité des signatures)
-        run: sudo apt-get install -y minisign || (sudo apt-get update -q && sudo apt-get install -y minisign) || echo "::warning::minisign indisponible : test de compatibilité sauté"
+        run: |
+          sudo apt-get install -y minisign \
+            || (sudo apt-get update -q && sudo apt-get install -y minisign) \
+            || echo "::warning::minisign indisponible, test de compatibilité sauté"
       - run: npm ci
       - run: npm test
       - run: npm run test:electron
