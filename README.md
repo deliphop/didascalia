@@ -8,7 +8,7 @@ Didascalia s'appelait auparavant Surtitreur : voir « Passer de Surtitreur à Di
 
 ### Windows
 
-1. Lancez `Didascalia-0.8.0-Windows-installation.exe`.
+1. Lancez `Didascalia-0.8.1-Windows-installation.exe`.
 2. Le logiciel n'est pas signé. Windows affiche « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 3. Choisissez l'installation **pour vous seulement** : les mises à jour s'installeront ensuite sans droits d'administrateur. Installé pour tous les utilisateurs, Didascalia demandera l'autorisation de Windows à chaque mise à jour.
 4. Le pare-feu peut demander l'autorisation d'accéder au réseau. Acceptez pour le **réseau privé** : c'est ce qui permet de recevoir l'OSC et d'utiliser la télécommande web.
@@ -18,8 +18,8 @@ Didascalia s'appelait auparavant Surtitreur : voir « Passer de Surtitreur à Di
 
 Il y a deux versions. Choisissez celle qui correspond à votre Mac (menu  › À propos de ce Mac) :
 
-- `Didascalia-0.8.0-mac-AppleSilicon.zip` pour une puce M1, M2, M3, M4… ;
-- `Didascalia-0.8.0-mac-Intel.zip` pour un processeur Intel.
+- `Didascalia-0.8.1-mac-AppleSilicon.zip` pour une puce M1, M2, M3, M4… ;
+- `Didascalia-0.8.1-mac-Intel.zip` pour un processeur Intel.
 
 1. Dézippez le fichier, puis glissez `Didascalia.app` dans le dossier **Applications**.
 2. L'application n'est pas signée par Apple. Ouvrez le **Terminal** et lancez ces deux commandes :
@@ -37,10 +37,10 @@ Ces commandes ne servent qu'à la première installation : les mises à jour sui
 
 ### Linux (Ubuntu, Debian)
 
-1. Installez le paquet : double-clic sur `Didascalia-0.8.0-Linux.deb`, ou dans un terminal, depuis le dossier du fichier :
+1. Installez le paquet : double-clic sur `Didascalia-0.8.1-Linux.deb`, ou dans un terminal, depuis le dossier du fichier :
 
    ```
-   sudo apt install ./Didascalia-0.8.0-Linux.deb
+   sudo apt install ./Didascalia-0.8.1-Linux.deb
    ```
 
    `apt` installe aussi les bibliothèques dont Didascalia a besoin.
@@ -60,6 +60,17 @@ Didascalia regarde au démarrage, puis toutes les 6 heures, si une nouvelle vers
 - **Linux** : le système demande le mot de passe administrateur pour installer le paquet, puis Didascalia se relance.
 - La recherche automatique se coupe dans la fenêtre des mises à jour.
 - Une version construite à la main (`npm run dist:…`) ne cherche pas de mises à jour : seules les versions publiées par GitHub connaissent l'adresse du dépôt.
+
+## Nouveautés de la 0.8.1
+
+Le format des fichiers ne change pas : la 0.8.0 et la 0.8.1 ouvrent les mêmes spectacles.
+
+- **Toutes les sorties côte à côte** en mode Spectacle. Avec plusieurs sorties (jusqu'à six sans défilement), le bouton **Toutes** les affiche ensemble ; un clic sur une sortie l'agrandit. Une erreur sur la sortie qu'on ne regardait pas ne passe plus inaperçue.
+- **État réel de chaque sortie**, sous son aperçu : l'écran où elle s'affiche, « Fenêtre de test », « Écran non branché » ou « Fenêtre fermée », et pour le NDI le nombre de récepteurs connectés ou une taille qui n'est pas une taille vidéo.
+- **Mire de réglage** (Réglages › Sorties, sur une sortie ou sur toutes, écrans et NDI) : cadre au bord exact de l'image, quadrillage carré, cercle, marge de 5 %, nom et taille de la sortie. Une image rognée perd un côté du cadre ; une image étirée déforme le cercle. Un GO, un NOIR ou le masquage des sorties arrête la mire, et elle n'apparaît ni dans le REC ni dans l'envoi OSC.
+- **Page de chaque version sur GitHub** : le tableau des fichiers et les instructions d'installation y sont ajoutés automatiquement.
+
+L'aperçu d'une sortie montre ce que Didascalia envoie, pas ce que le projecteur ou le récepteur NDI affiche : un câble débranché après l'ordinateur n'y apparaît pas.
 
 ## Nouveautés de la 0.8
 

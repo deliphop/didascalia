@@ -215,6 +215,11 @@ function TopBar({ s }) {
           </div>
         </div>
         <FontWarning s={s} />
+        {s.show && s.show.mire && s.show.mire.length > 0 && (
+          <button class="btn mire-on" onClick={() => window.api.invoke('mire:set', null)} title="La mire de réglage remplace le surtitre sur les sorties. Un GO l’arrête aussi.">
+            ⚠ Mire affichée · Arrêter
+          </button>
+        )}
         <button class="btn" onClick={() => openModal('settings', { tab: 'project' })}>
           Réglages
         </button>
@@ -789,7 +794,7 @@ export function App() {
       window.api.on('menu', onMenu),
       window.api.on('show:state', (show) => setState({ show })),
       window.api.on('control:status', (status) => setState({ status })),
-      window.api.on('outputs:state', ({ visible }) => setState({ outputsVisible: visible })),
+      window.api.on('outputs:state', ({ visible, windows }) => setState({ outputsVisible: visible, outputWindows: windows || [] })),
       window.api.on('displays:changed', (displays) => setState({ displays })),
       window.api.on('project:status', ({ filePath, dirty }) => setState({ filePath, dirty })),
       window.api.on('project:loaded', (init) => loadInit(init)),
@@ -868,6 +873,7 @@ export function loadInit(init) {
     dirty: init.dirty,
     show: init.show,
     outputsVisible: init.outputsVisible,
+    outputWindows: init.outputWindows || [],
     status: init.status,
     platform: init.platform,
     version: init.version,

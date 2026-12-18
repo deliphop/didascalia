@@ -27,8 +27,10 @@ export function computeView(config, state, outputId) {
   const palette = config.palette || [];
   // Langues envoyées sur cette sortie (null = toutes) : s'applique quelle que soit la mise en page.
   const outLangs = Array.isArray(output.langs) && output.langs.length ? new Set(output.langs) : null;
+  // Mire de réglage : elle remplace le surtitre sur les sorties désignées (state.mire = identifiants des sorties).
+  const pattern = state && Array.isArray(state.mire) && state.mire.includes(output.id) ? { name: output.name || '' } : null;
   const blocks = [];
-  if (cue) {
+  if (cue && !pattern) {
     for (const b of (layout && layout.blocks[output.id]) || []) {
       const items = [];
       for (const langId of b.langs) {
@@ -62,6 +64,7 @@ export function computeView(config, state, outputId) {
     boxColor: hexToRgba(bg.boxColor, bg.boxOpacity),
     palette: paletteMap(palette),
     blocks,
+    pattern,
   };
 }
 
@@ -72,8 +75,73 @@ function el(tag, cls, styles) {
   return e;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, text) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, String(v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/**
+ * Mire de réglage, dessinée aux pixels de la sortie : cadre au bord exact (une image rognée perd un côté),
+ * quadrillage carré et cercle (une image étirée les déforme), croix au centre, marge de 5 %, nom et taille.
+ * Fond noir opaque et traits blancs ou gris, quels que soient les réglages du spectacle.
+ */
+export function patternGeometry(w, h) {
+  const m = Math.min(w, h);
+  const step = Math.max(8, Math.round(m / 10)); // côté d'un carreau
+  const cx = w / 2;
+  const cy = h / 2;
+  const xs = [];
+  const ys = [];
+  for (let x = cx % step; x < w; x += step) xs.push(Math.round(x * 10) / 10);
+  for (let y = cy % step; y < h; y += step) ys.push(Math.round(y * 10) / 10);
+  return { cx, cy, step, xs, ys, radius: Math.round(m * 0.4), margin: { x: Math.round(w * 0.05), y: Math.round(h * 0.05) }, stroke: Math.max(2, Math.round(m / 360)) };
+}
+
+function buildPattern(view) {
+  const w = view.width;
+  const h = view.height;
+  const g = patternGeometry(w, h);
+  const root = svg('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, class: 'st-pattern' });
+  Object.assign(root.style, { position: 'absolute', left: '0', top: '0', display: 'block' });
+  root.append(svg('rect', { x: 0, y: 0, width: w, height: h, fill: '#000000' }));
+  const grid = svg('g', { stroke: '#3c3c3c', 'stroke-width': Math.max(1, g.stroke / 2), fill: 'none' });
+  for (const x of g.xs) grid.append(svg('line', { x1: x, y1: 0, x2: x, y2: h }));
+  for (const y of g.ys) grid.append(svg('line', { x1: 0, y1: y, x2: w, y2: y }));
+  root.append(grid);
+  const lines = svg('g', { stroke: '#ffffff', 'stroke-width': g.stroke, fill: 'none' });
+  // Diagonales et croix : le centre et les coins de l'image.
+  lines.append(svg('line', { x1: 0, y1: 0, x2: w, y2: h, stroke: '#8a8a8a' }), svg('line', { x1: w, y1: 0, x2: 0, y2: h, stroke: '#8a8a8a' }));
+  lines.append(svg('line', { x1: g.cx, y1: 0, x2: g.cx, y2: h }), svg('line', { x1: 0, y1: g.cy, x2: w, y2: g.cy }));
+  lines.append(svg('circle', { cx: g.cx, cy: g.cy, r: g.radius }));
+  // Marge de 5 % en pointillés, puis cadre au bord exact de l'image.
+  lines.append(
+    svg('rect', { x: g.margin.x, y: g.margin.y, width: w - 2 * g.margin.x, height: h - 2 * g.margin.y, 'stroke-dasharray': `${g.stroke * 6} ${g.stroke * 4}`, stroke: '#8a8a8a' }),
+  );
+  lines.append(svg('rect', { x: g.stroke / 2, y: g.stroke / 2, width: w - g.stroke, height: h - g.stroke }));
+  root.append(lines);
+  // Nom de la sortie et taille, sur un cartouche noir au centre.
+  const m = Math.min(w, h);
+  const big = Math.max(14, Math.round(m / 9));
+  const small = Math.max(10, Math.round(m / 18));
+  const boxW = Math.min(w * 0.8, Math.max(big * 9, small * 16));
+  const boxH = big + small * 2.6;
+  root.append(svg('rect', { x: g.cx - boxW / 2, y: g.cy - boxH / 2, width: boxW, height: boxH, fill: '#000000', stroke: '#ffffff', 'stroke-width': g.stroke }));
+  const font = { 'font-family': 'Helvetica, Arial, sans-serif', 'text-anchor': 'middle', fill: '#ffffff', stroke: 'none' };
+  const name = view.pattern.name.length > 24 ? `${view.pattern.name.slice(0, 23)}…` : view.pattern.name;
+  root.append(svg('text', { ...font, x: g.cx, y: g.cy - boxH / 2 + big * 1.05, 'font-size': big, 'font-weight': 700 }, name || 'Sortie'));
+  root.append(svg('text', { ...font, x: g.cx, y: g.cy + boxH / 2 - small * 0.55, 'font-size': small }, `${w} × ${h} px`));
+  return root;
+}
+
 function buildLayer(view, style) {
   const layer = el('div', 'st-layer', { position: 'absolute', inset: '0' });
+  if (view.pattern) {
+    layer.append(buildPattern(view));
+    return layer;
+  }
   const mode = style.bgMode || 'block';
   for (const b of view.blocks) {
     const block = el('div', 'st-block', {
@@ -221,6 +289,7 @@ export function createStage(host, { checker = false, transparent = false } = {})
   let lastContentId = null;
   let prevBlack = false;
   let prevCueId = null;
+  let prevPattern = false;
   let busyUntil = 0; // fin de la transition en cours
   const fading = new Set();
 
@@ -262,6 +331,9 @@ export function createStage(host, { checker = false, transparent = false } = {})
     const changedContent = contentId !== lastContentId;
     let tr = { type: 'cut', ms: 0 };
     if (animate && changedContent) tr = chooseTransition(config, state);
+    // La mire de réglage arrive et repart d'un coup, sans fondu.
+    if (view.pattern || prevPattern) tr = { type: 'cut', ms: 0 };
+    prevPattern = !!view.pattern;
     lastContentId = contentId;
     prevBlack = !!(state && state.blackout);
     prevCueId = state && state.cue ? state.cue.id : null;

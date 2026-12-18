@@ -28,6 +28,7 @@ const INVOKE = new Set([
   'update:cancel',
   'update:install',
   'update:settings',
+  'mire:set',
 ]);
 const SEND = new Set(['project:sync', 'midi:message', 'midi:devices', 'midi:learn', 'app:ready']);
 const ON = new Set([

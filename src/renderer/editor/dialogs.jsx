@@ -398,6 +398,14 @@ export function HelpModal() {
         agrandit ou réduit le texte d’une seule sortie (écran plus petit, retour régie…). En NDI, préférez une taille vidéo (1920 × 1080…) : un
         avertissement le rappelle.
       </p>
+      <h3>Toutes les sorties, leur état, la mire de réglage</h3>
+      <p class="hint">
+        En mode Spectacle, avec plusieurs sorties, « Toutes » les montre côte à côte ; un clic en agrandit une. Sous chaque sortie, son état réel :
+        l’écran où elle s’affiche, « Fenêtre de test », « Écran non branché », et pour le NDI le nombre de récepteurs connectés. L’aperçu montre ce que
+        Didascalia envoie, pas ce que le projecteur affiche. Réglages › Sorties › Mire affiche sur une sortie ou sur toutes un cadre au bord exact de
+        l’image, un quadrillage carré et un cercle : une image rognée perd un côté du cadre, une image étirée déforme le cercle. Un GO, un NOIR ou le
+        masquage des sorties arrête la mire.
+      </p>
       <h3>Mises à jour</h3>
       <p class="hint">
         Didascalia regarde au démarrage puis toutes les 6 heures si une nouvelle version est publiée, sans rien télécharger. Un bandeau l’annonce en mode

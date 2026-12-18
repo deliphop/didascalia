@@ -63,7 +63,9 @@ const outputs = new OutputManager({
   identifyFile: path.join(DIST, 'identify.html'),
   regieDisplay: () => (mainWin && !mainWin.isDestroyed() ? screen.getDisplayMatching(mainWin.getBounds()).id : null),
   onChange: () => {
-    sendMain('outputs:state', { visible: outputs.isVisible() });
+    // Sorties masquées : la mire de réglage s'arrête avec elles.
+    if (!outputs.isVisible()) clearMire();
+    sendOutputsState();
     ndi.sync(project, outputs.isVisible());
     remote.broadcast(remoteState(engine.snapshot()));
     buildMenu();
@@ -83,6 +85,36 @@ function broadcastOutputs(channel, payload) {
 function syncOutputs() {
   outputs.sync(project);
   ndi.sync(project, outputs.isVisible());
+  sendOutputsState();
+}
+/** État réel des sorties pour la régie : affichées ou non, et fenêtres ouvertes (sur quel écran). */
+const outputsState = () => ({ visible: outputs.isVisible(), windows: outputs.status() });
+function sendOutputsState() {
+  sendMain('outputs:state', outputsState());
+}
+
+// --- Mire de réglage ---------------------------------------------------------------------------
+// Elle remplace le surtitre sur les sorties désignées (écrans, NDI, aperçus de la régie). Elle ne passe pas par le
+// moteur de spectacle : ni REC, ni OSC, ni télécommande. Toute commande de spectacle (GO, Précédent, Aller à, NOIR…),
+// le masquage des sorties et l'ouverture d'un spectacle l'arrêtent.
+let mire = null; // identifiants des sorties qui affichent la mire, ou null
+const showState = (s = engine.snapshot()) => (mire ? { ...s, mire } : s);
+function pushShowState() {
+  const s = showState();
+  sendMain('show:state', s);
+  broadcastOutputs('show:state', s);
+}
+function setMire(ids) {
+  const known = new Set(((project && project.outputs) || []).map((o) => o.id));
+  const list = Array.isArray(ids) ? [...new Set(ids.filter((id) => known.has(id)))] : [];
+  mire = list.length ? list : null;
+  pushShowState();
+  return mire || [];
+}
+function clearMire() {
+  if (!mire) return;
+  mire = null;
+  pushShowState();
 }
 const osc = new OscServer((msg) => {
   const c = oscToCommand(msg);
@@ -108,8 +140,10 @@ let recorder = null; // créé au démarrage, une fois le dossier utilisateur co
 let lastOscState = null; // dernier état vu par l'envoi OSC (surtitre affiché, noir)
 engine.on('state', (s) => {
   if (recorder) recorder.record(s);
-  sendMain('show:state', s);
-  broadcastOutputs('show:state', s);
+  // Une commande de spectacle arrête la mire de réglage : le surtitre reprend sa place.
+  if (mire && s.cause !== 'update') mire = null;
+  sendMain('show:state', showState(s));
+  broadcastOutputs('show:state', showState(s));
   remote.broadcast(remoteState(s));
   saveSessionSoon({ projectId: project.id, currentId: s.currentId });
   // Envoi OSC : messages des événements et du surtitre qui s'affiche (rien si l'envoi n'est pas armé).
@@ -309,8 +343,9 @@ function initPayload() {
     project,
     filePath,
     dirty,
-    show: engine.snapshot(),
+    show: showState(),
     outputsVisible: outputs.isVisible(),
+    outputWindows: outputs.status(),
     status: controlStatus(),
     platform: process.platform,
     version: app.getVersion(),
@@ -344,6 +379,7 @@ function loadProject(p, file, { markDirty = false, newer = '' } = {}) {
   filePath = file;
   dirty = markDirty;
   restoredNotice = newer;
+  mire = null; // un autre spectacle : la mire de réglage s'arrête
   const legacy = legacySaveTarget(file);
   if (legacy) {
     filePath = legacy.target;
@@ -648,7 +684,8 @@ ipcMain.on('project:sync', (_e, msg) => {
 });
 
 ipcMain.handle('show:cmd', (_e, cmd, arg) => runCommand(cmd, arg));
-ipcMain.handle('output:init', () => ({ config: configOf(project), state: engine.snapshot() }));
+ipcMain.handle('output:init', () => ({ config: configOf(project), state: showState() }));
+ipcMain.handle('mire:set', (_e, ids) => setMire(ids));
 ipcMain.handle('displays:list', () => listDisplays());
 ipcMain.handle('outputs:show', () => outputs.show(project));
 ipcMain.handle('outputs:hide', () => outputs.hide());

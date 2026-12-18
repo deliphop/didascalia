@@ -403,7 +403,8 @@ h4 { margin: 0 0 8px; font: var(--text-bouton); }
 .sl-row.marker { color: var(--lilas); font-weight: 600; background: var(--bg); cursor: default; font-size: 12px; }
 .sl-kind { font: 600 10px/14px var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; opacity: .8; }
 .show-center { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.show-preview-head { display: flex; align-items: center; gap: 8px; }
+.show-preview-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.show-preview-head .chip { white-space: nowrap; }
 .show-preview-head .lbl { font: 600 11px/16px var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .show-preview { aspect-ratio: 16 / 9; width: 100%; max-height: 46vh; border: 1px solid var(--line); border-radius: var(--radius-sm); flex: none; }
 .on-air .show-preview { border-color: var(--live); }
@@ -677,3 +678,28 @@ h4 { margin: 0 0 8px; font: var(--text-bouton); }
   background: var(--input-bg); border: 1px solid var(--line); border-radius: var(--radius); font: var(--text-texte-petit);
 }
 .upd-auto { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* --- Mode Spectacle : toutes les sorties côte à côte, et leur état réel -------------------------------- */
+.multiview { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; flex: none; }
+.mv-tile {
+  /* Jusqu'à 6 vignettes dans la hauteur d'un seul aperçu (46vh) : la largeur suit la place disponible. */
+  width: min(calc((100% - (var(--mv-cols) - 1) * 10px) / var(--mv-cols)), calc((46vh / var(--mv-rows) - 36px) * 16 / 9));
+  min-width: 132px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--panel); cursor: zoom-in;
+}
+.mv-tile:hover { border-color: var(--hl); }
+.mv-tile.lv-warn { border-color: var(--danger); }
+.mv-preview { aspect-ratio: 16 / 9; width: 100%; }
+.mv-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; padding: 4px 6px; min-height: 26px; }
+.mv-name { flex: 1; min-width: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 12px/16px var(--font-display); }
+.out-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.out-badge { font: 600 11px/16px var(--font-display); padding: 0 5px; border-radius: 3px; border: 1px solid var(--line); white-space: nowrap; }
+.out-badge.lv-ok { color: var(--live); border-color: var(--live); }
+.out-badge.lv-off { color: var(--muted); }
+.out-badge.lv-idle { color: var(--idle); border-color: var(--idle); }
+.out-badge.lv-warn { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.show-out-status { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font: var(--text-texte-petit); }
+.show-out-status b { color: var(--text); font-weight: 600; }
+.show-out-status .out-badge { white-space: normal; }
+/* Mire de réglage en cours : toujours signalée, avec un libellé. */
+.btn.mire-on { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.mire-hint { color: var(--danger); }

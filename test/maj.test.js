@@ -8,7 +8,7 @@ import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { generateKeyPair, signHash, signFile, verify, verifyFile, publicKeyFromSecret, parsePublicKey, createBlake2b } from '../src/main/signature.js';
 import { Updater, compareVersions, validDepot, releaseUrls, signsFile, platformKey, relaunchArgs, MANIFEST } from '../src/main/updater.js';
-import { notesFor, plainText } from '../scripts/manifest.mjs';
+import { notesFor, plainText, releaseNotes } from '../scripts/manifest.mjs';
 import { Blake2b512, blake2b512 } from '../src/main/blake2b.js';
 import crypto from 'node:crypto';
 
@@ -118,6 +118,31 @@ test('notes de version tirées du README', () => {
   assert.doesNotMatch(md, /ancien/);
   assert.equal(plainText(md), 'Format 4.\n\n• Glypheo : tailles exactes.\n   – détail\n• Lien ici.');
   assert.equal(notesFor(readme, '0.9.0'), '');
+  // La section du numéro exact passe avant celle de la série, où qu'elle soit dans le fichier.
+  const two = '## Nouveautés de la 0.8\n\n- série\n\n## Nouveautés de la 0.8.1\n\n- correctif\n';
+  assert.equal(notesFor(two, '0.8.1'), '- correctif');
+  assert.equal(notesFor(two, '0.8.0'), '- série');
+});
+
+test('page d’une version sur GitHub : fichiers, installation, nouveautés, clé', () => {
+  const files = { 'darwin-arm64': 'Didascalia-0.8.1-mac-AppleSilicon.zip', 'linux-x64': 'Didascalia-0.8.1-Linux.deb' };
+  const key = 'untrusted comment: minisign public key ABC\nRWRexempleDeCle\n';
+  const md = releaseNotes({ files, whatsNew: '- **Mire** de réglage.', publicKey: key });
+  assert.match(md, /^## Quel fichier télécharger/);
+  assert.match(md, /\| Mac à puce Apple \(M1, M2, M3, M4…\) \| `Didascalia-0\.8\.1-mac-AppleSilicon\.zip` \|/);
+  assert.match(md, /sudo apt install \.\/Didascalia-0\.8\.1-Linux\.deb/);
+  assert.match(md, /### Mac\n/);
+  assert.match(md, /### Linux\n/);
+  // Systèmes non publiés : ni dans le tableau, ni dans l'installation.
+  assert.doesNotMatch(md, /Windows-installation|### Windows|Intel/);
+  assert.match(md, /## Nouveautés\n\n- \*\*Mire\*\* de réglage\./);
+  assert.match(md, /minisign -Vm FICHIER -P RWRexempleDeCle\n/);
+  assert.doesNotMatch(md, /untrusted comment/);
+  // Sans clé ni nouveautés : la page reste utilisable.
+  const bare = releaseNotes({ files: { 'win32-x64': 'Didascalia-0.8.1-Windows-installation.exe' } });
+  assert.match(bare, /### Windows\n/);
+  assert.doesNotMatch(bare, /## Nouveautés/);
+  assert.match(bare, /build\/minisign\.pub/);
 });
 
 // --- Serveur de versions local, même forme que GitHub ------------------------------------------------

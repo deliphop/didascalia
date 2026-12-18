@@ -707,6 +707,8 @@ function OutputsTab({ s }) {
   const p = s.project;
   const displays = s.displays;
   const setOutput = (id, patch, key) => set((pr) => ({ ...pr, outputs: pr.outputs.map((o) => (o.id === id ? { ...o, ...patch } : o)) }), key);
+  const mire = (s.show && s.show.mire) || [];
+  const toggleMire = (id) => window.api.invoke('mire:set', mire.includes(id) ? mire.filter((x) => x !== id) : [...mire, id]);
   const setResolution = (o, w, h) => {
     if (w === o.width && h === o.height) return;
     set((pr) => rescaleOutput(pr, o.id, w, h));
@@ -721,7 +723,21 @@ function OutputsTab({ s }) {
         <button class="btn" onClick={() => window.api.invoke('outputs:identify')}>
           Identifier les écrans
         </button>
+        <button
+          class={`btn ${mire.length ? 'mire-on' : ''}`}
+          onClick={() => window.api.invoke('mire:set', mire.length ? null : p.outputs.map((o) => o.id))}
+          title="Cadre au bord exact de l’image, quadrillage carré et cercle : pour caler un écran et voir si l’image est rognée ou étirée"
+        >
+          {mire.length ? '⚠ Arrêter la mire' : 'Mire sur toutes les sorties'}
+        </button>
       </div>
+      {mire.length > 0 && (
+        <p class="hint mire-hint">
+          Mire affichée sur {mire.length === p.outputs.length ? 'toutes les sorties' : mire.length === 1 ? 'une sortie' : `${mire.length} sorties`}, écrans et NDI.
+          {s.outputsVisible ? ' ' : ' Les sorties sont masquées : affichez-les pour la voir sur les écrans. '}
+          Un GO, un NOIR ou le masquage des sorties l’arrête.
+        </p>
+      )}
       <p class="hint">
         Chaque sortie s’affiche en plein écran sur l’écran choisi (vidéoprojecteur, écran LED, sortie HDMI ou DisplayPort). « Fenêtre de test » ouvre une
         fenêtre ordinaire, pratique pour préparer sans projecteur. Les positions des mises en page sont en pixels de la sortie.
@@ -733,6 +749,9 @@ function OutputsTab({ s }) {
           <div class="output-card" key={o.id}>
             <div class="oc-head">
               <TextInput value={o.name} onChange={(v) => setOutput(o.id, { name: v }, `out-name:${o.id}`)} width={200} />
+              <button class={`btn small ${mire.includes(o.id) ? 'mire-on' : ''}`} onClick={() => toggleMire(o.id)} title="Mire de réglage sur cette sortie seulement">
+                {mire.includes(o.id) ? '⚠ Mire affichée' : 'Mire'}
+              </button>
               <button
                 class="icon-btn danger"
                 disabled={p.outputs.length <= 1}
@@ -813,7 +832,7 @@ function OutputsTab({ s }) {
               {o.screenColor && <ColorInput value={o.screenColor} onChange={(v) => setOutput(o.id, { screenColor: v }, `out-color:${o.id}`)} />}
             </Field>
             <Field label="Taille du texte" hint="Par rapport à la taille générale (Réglages › Texte), pour un écran plus petit ou plus grand que les autres.">
-              <NumberInput value={o.textScale} min={20} max={500} step={5} suffix="%" width={56} onChange={(v) => setOutput(o.id, { textScale: v }, `out-scale:${o.id}`)} />
+              <NumberInput value={o.textScale || 100} min={20} max={500} step={5} suffix="%" width={56} onChange={(v) => setOutput(o.id, { textScale: v }, `out-scale:${o.id}`)} />
             </Field>
             {o.send !== 'screen' && <NdiFields s={s} o={o} setOutput={setOutput} />}
           </div>
@@ -824,7 +843,19 @@ function OutputsTab({ s }) {
           class="btn"
           onClick={() =>
             set((pr) =>
-              addOutput(pr, { id: uid('o'), name: `Sortie ${pr.outputs.length + 1}`, width: 1920, height: 1080, display: null, send: 'screen', ndiName: '', ndiAlpha: false, ndiFps: 25 }),
+              addOutput(pr, {
+                id: uid('o'),
+                name: `Sortie ${pr.outputs.length + 1}`,
+                width: 1920,
+                height: 1080,
+                display: null,
+                send: 'screen',
+                ndiName: '',
+                ndiAlpha: false,
+                ndiFps: 25,
+                screenColor: '',
+                textScale: 100,
+              }),
             )
           }
         >

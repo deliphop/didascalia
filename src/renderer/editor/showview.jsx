@@ -6,6 +6,56 @@ import { numberTitles, findById, MARKER_KINDS, transitionLabel, autoNextLabel } 
 import { RecButton, AutoCountdown } from './rec.jsx';
 import { stripMarkup, parseMarkup, resolveColor } from '../../shared/markup.js';
 import { OscCueSummary } from './oscui.jsx';
+import { outputStatus, worstLevel } from '../../shared/outputstatus.js';
+
+const statusOf = (o, s) => outputStatus(o, { visible: s.outputsVisible, windows: s.outputWindows, displays: s.displays, ndi: s.status.ndi });
+
+/** État réel d'une sortie : où part l'image (écran, NDI). Toujours un libellé, jamais la couleur seule. */
+export function OutputBadges({ o, s, full = false }) {
+  const st = statusOf(o, s);
+  return (
+    <span class="out-badges">
+      {[st.screen, st.ndi].filter(Boolean).map((x, i) => (
+        <span class={`out-badge lv-${x.level}`} title={x.text} key={i}>
+          {x.level === 'warn' ? '⚠ ' : ''}
+          {full ? x.text : x.short}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Toutes les sorties côte à côte (jusqu'à 6 sans défilement) : ce que Didascalia envoie sur chacune, et son état.
+ * Un clic agrandit une sortie. Les vignettes ne prennent pas le focus : Espace reste le GO.
+ */
+function Multiview({ s }) {
+  const p = s.project;
+  const n = p.outputs.length;
+  const cols = n <= 2 ? n : n <= 4 ? 2 : 3;
+  const rows = Math.ceil(n / cols);
+  const mire = (s.show && s.show.mire) || [];
+  return (
+    <div class="multiview" style={{ '--mv-cols': cols, '--mv-rows': rows }}>
+      {p.outputs.map((o) => (
+        <div
+          class={`mv-tile lv-${worstLevel(statusOf(o, s))}`}
+          key={o.id}
+          data-output={o.id}
+          title={`${o.name} — ${o.width} × ${o.height} px. Cliquer pour agrandir.`}
+          onClick={() => setState({ showAll: false, previewOutput: o.id })}
+        >
+          <Preview config={p} state={s.show} outputId={o.id} animate checker className="mv-preview" />
+          <div class="mv-foot">
+            <b class="mv-name">{o.name}</b>
+            {mire.includes(o.id) && <span class="warn-pill">Mire</span>}
+            <OutputBadges o={o} s={s} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const ROW = 30;
 
@@ -217,20 +267,28 @@ export function ShowView({ s }) {
   const outputId = s.previewOutput && findById(p.outputs, s.previewOutput) ? s.previewOutput : p.outputs[0].id;
   const [gotoN, setGotoN] = useState('');
   const sh = s.show;
+  const all = p.outputs.length > 1 && s.showAll !== false;
+  const shown = findById(p.outputs, outputId);
+  const mireOn = Array.isArray(sh.mire) && sh.mire.length > 0;
   const selected = s.focus ? p.cues.find((c) => c.id === s.focus && c.type === 'title') : null;
   return (
     <div class="show-view">
       <CueList s={s} />
       <div class="show-center">
         <div class="show-preview-head">
-          <span class="lbl">Sortie</span>
+          <span class="lbl">{p.outputs.length > 1 ? 'Sorties' : 'Sortie'}</span>
           {onAir(s) && <span class="onair-pill">En direct</span>}
+          {p.outputs.length > 1 && (
+            <button class={`chip ${all ? 'on' : ''}`} onClick={() => setState({ showAll: true })} title="Toutes les sorties côte à côte">
+              Toutes
+            </button>
+          )}
           {p.outputs.length > 1 &&
             p.outputs.map((o) => (
               <button
                 key={o.id}
-                class={`chip ${o.id === outputId ? 'on' : ''}`}
-                onClick={() => setState({ previewOutput: o.id })}
+                class={`chip ${!all && o.id === outputId ? 'on' : ''}`}
+                onClick={() => setState({ showAll: false, previewOutput: o.id })}
                 title={`Langues : ${Array.isArray(o.langs) ? o.langs.map((id) => (findById(p.languages, id) || {}).name).join(' + ') : 'toutes'}`}
               >
                 {o.name}
@@ -238,8 +296,21 @@ export function ShowView({ s }) {
             ))}
           {!s.outputsVisible && <span class="warn-pill">Sorties masquées</span>}
           {sh.blackout && <span class="black-pill">Noir</span>}
+          {mireOn && <span class="warn-pill">Mire</span>}
         </div>
-        <Preview config={p} state={sh} outputId={outputId} animate className="show-preview" />
+        {all ? (
+          <Multiview s={s} />
+        ) : (
+          <>
+            <Preview config={p} state={sh} outputId={outputId} animate className="show-preview" />
+            <div class="show-out-status">
+              <span>
+                <b>{shown.name}</b> · {shown.width} × {shown.height} px
+              </span>
+              <OutputBadges o={shown} s={s} full />
+            </div>
+          </>
+        )}
         <div class="show-cards">
           <div class="card live">
             <div class="card-head">

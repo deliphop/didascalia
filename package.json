@@ -1,9 +1,9 @@
 {
   "name": "didascalia",
   "productName": "Didascalia",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Didascalia : logiciel local pour écrire et diffuser les surtitres d’un spectacle, en plusieurs langues, depuis la régie",
-  "homepage": "https://didascalia.invalid",
+  "homepage": "https://github.com/deliphop/didascalia",
   "desktopName": "didascalia.desktop",
   "type": "module",
   "main": "dist/main.cjs",

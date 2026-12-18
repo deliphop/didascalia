@@ -44,6 +44,11 @@ export class OutputManager {
     return this.visible;
   }
 
+  /** Fenêtres réellement ouvertes : { outputId, displayId } (displayId nul : fenêtre ordinaire, pas de plein écran). */
+  status() {
+    return [...this.wins.entries()].filter(([, e]) => !e.win.isDestroyed()).map(([outputId, e]) => ({ outputId, displayId: e.displayId ?? null }));
+  }
+
   show(project) {
     this.visible = true;
     this.sync(project);
@@ -159,6 +164,7 @@ export class OutputManager {
       if (!entry || entry.win !== win) return;
       this.wins.delete(output.id);
       if (this.visible && this.wins.size === 0) this.hide();
+      else this.onChange(); // une fenêtre de moins : la régie le voit dans l'état des sorties
     });
     return win;
   }

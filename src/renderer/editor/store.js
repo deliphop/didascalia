@@ -14,6 +14,8 @@ export const state = {
   focusLang: null,
   show: { currentId: null, number: null, total: 0, blackout: false, layoutId: null, bgId: null, cue: null, nextId: null, next: null },
   outputsVisible: false,
+  outputWindows: [], // fenêtres de sortie réellement ouvertes : { outputId, displayId }
+  showAll: true, // mode Spectacle, plusieurs sorties : toutes les sorties côte à côte (sinon une seule, agrandie)
   status: { osc: {}, remote: {}, midi: { devices: [] } },
   displays: [],
   modal: null, // { type, ... }
